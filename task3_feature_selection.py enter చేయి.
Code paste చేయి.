@@ -1,0 +1,38 @@
+
+import pandas as pd
+from sklearn.feature_selection import SelectKBest, mutual_info_classif
+from sklearn.preprocessing import LabelEncoder
+
+# Load dataset
+df = pd.read_csv("churn.csv")
+
+# Remove missing target values
+df = df.dropna(subset=["Churn"])
+
+# Separate features and target
+X = df.drop("Churn", axis=1)
+y = df["Churn"]
+
+# Convert categorical columns into numerical values
+X = pd.get_dummies(X, drop_first=True)
+
+# Encode target column
+if y.dtype == "object":
+    y = LabelEncoder().fit_transform(y)
+
+# Fill missing values
+X = X.fillna(X.median())
+
+# Select important features
+selector = SelectKBest(
+    score_func=mutual_info_classif,
+    k=min(5, X.shape[1])
+)
+
+selector.fit(X, y)
+
+selected_features = X.columns[selector.get_support()]
+
+print("Selected Important Features:")
+for feature in selected_features:
+    print(feature)
